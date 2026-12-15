@@ -1,0 +1,28 @@
+import {plan,fresh,change,rate} from './engine.mjs';
+import assert from 'node:assert/strict';
+const cfg={enemy:true,legend:3,speed:30,attacks:3,multi:2};
+const create=(v='S')=>fresh(plan(v,cfg),{reaction:false,leg:0},cfg);
+const op=(k,v,mode)=>r=>change(r,k,v,cfg,mode);
+const go=(...ops)=>ops.reduce((r,k)=>(typeof k==='string'?op(k):k)(r),create());
+assert.equal(create('A').left,2);assert.equal(create('P').left,1);
+assert.equal(plan('A',cfg,true).paid,true);assert.equal(plan('P',{...cfg,rapid:true},true).paid,false);
+assert.equal(plan('A',{}).phase,1);
+assert.equal(go('begin').reaction,true);
+assert.equal(go('begin','reaction','begin').reaction,false);
+assert.equal(go('begin','legend','finish','reopen').leg,2);
+const move=n=>op('move',{distance:n});
+let r=go(move(10),'attack',move(20),'attack','attack','attack');
+assert.deepEqual([r.left,r.move,r.hits,r.remain],[0,30,2,0]);
+assert.equal(rate(r.hits),50);
+assert.equal(go('multi','attack','attack').left,2);
+assert.throws(()=>go('multi','multi'));
+assert.equal(go('multi','surge','multi').left,2);
+assert.equal(go('haste','useHaste').left,3);
+assert.equal(go(move(10),'attack',move(25),op('rewind',{count:1})).left,1);
+assert.equal(go(move(10),'attack',move(25),op('rewind',{count:2})).left,2);
+assert.equal(go('attack','undo').remain,0);
+assert.equal(go('attack','attack','undo').remain,2);
+assert.equal(go(move(10),op('attack',null,'continuous'),move(5)).left,0);
+assert.equal(go(op('move',{distance:30},'manual')).left,3);
+assert.equal(go('spend','spend','spend').state,'active');
+console.log('Engine tests passed')

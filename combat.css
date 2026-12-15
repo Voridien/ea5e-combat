@@ -1,0 +1,35 @@
+.ec-replace>:not(.ec-root,.window-header,.window-resize-handle,.window-resize,.window-controls){display:none!important}
+.ec-replace{flex-direction:column;min-height:0;overflow:hidden}
+.ec-root{--bg:var(--et-background,#121b28);--ink:var(--et-text,#edf5fc);--mint:var(--et-primary,#70e2d0);--gold:var(--et-accent,#ffda99);--lilac:var(--et-secondary,#cfbaff);--line:color-mix(in srgb,var(--ink) 15%,transparent);--soft:color-mix(in srgb,var(--ink) 72%,transparent);display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;font:var(--et-font,14px)/1.32 'Signika',sans-serif;color:var(--ink);background:linear-gradient(color-mix(in srgb,var(--bg) 82%,transparent),var(--bg)),var(--et-image,none) center/cover,var(--bg);text-align:left;font-variant-numeric:tabular-nums}
+#ea-combat-window .window-content{padding:0;display:flex;flex-direction:column}
+.ec-root.ec-bar{flex:none;flex-direction:row;gap:4px;justify-content:center}
+.ec-root.ec-bar:empty{display:none}
+.ec-root :is(header,footer,.ec-line,.ec-controls,.ec-edit label){display:flex;align-items:center;gap:4px}
+.ec-root :is(header,footer){padding:9px 7px;flex-wrap:wrap}
+.ec-root header b{flex:1;font-size:1.2em}
+.ec-root footer{border-top:1px solid var(--line);justify-content:center;color:var(--soft)}
+.ec-root .ec-label{padding:0 8px 9px;text-transform:uppercase;color:var(--gold);letter-spacing:.14em;font-weight:700;font-size:.8em}
+.ec-root .ec-body{overflow:auto;min-height:0;flex:1;scrollbar-width:thin}
+.ec-root p{margin:8px;color:var(--soft);font-size:.9em}
+.ec-root button{font:inherit;font-size:.87em;font-weight:600;text-shadow:none;box-shadow:none;width:auto;height:26px;min-width:23px;min-height:0;margin:0;padding:0 5px;border:1px solid var(--line);border-radius:5px;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,var(--bg));cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.ec-root button i{margin:0}
+.ec-root button:is(:hover,.chosen){background:var(--mint);color:var(--bg);border-color:var(--mint)}
+.ec-root h4{display:flex;justify-content:space-between;margin:0;padding:7px 9px;font:inherit;font-size:.8em;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--lilac);background:color-mix(in srgb,var(--lilac) 10%,var(--bg));border:0;text-shadow:none}
+.ec-root h4.current{color:var(--bg);background:var(--mint)}
+.ec-root .ec-row{padding:6px;border-bottom:1px solid var(--line);border-left:3px solid transparent}
+.ec-root .ec-row.active{border-left-color:var(--mint);background:color-mix(in srgb,var(--mint) 8%,transparent)}
+.ec-root .ec-row.done{opacity:.68}
+.ec-root .linked{margin-left:17px;border-left:1px solid var(--line)}
+.ec-root .ec-line img{width:31px;height:31px;object-fit:cover;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.ec-root .ec-line strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;flex:1}
+.ec-root .ec-meta{font-size:.8em;color:var(--soft);margin-left:35px;cursor:pointer}
+.ec-root .ec-line small{color:var(--mint)}
+.ec-root .ec-detail,.ec-root .ec-edit{background:var(--bg);padding:7px;border-radius:7px;margin-top:6px;color:var(--soft);font-size:.94em}
+.ec-root .ec-controls{flex-wrap:wrap;padding:5px}
+.ec-root .ec-edit label{justify-content:space-between;margin-bottom:5px}
+.ec-root .ec-edit :is(select,input[type=number]){width:90px;color:var(--ink);background:var(--bg);border:1px solid var(--line);height:25px}
+.ec-root.ec-away{display:none!important}
+.ec-root .ec-count{display:inline-flex;align-items:center;gap:2px;font-size:.88em}
+.ec-root .ec-count button{font-size:1.1em;padding:0 3px;min-width:19px}
+.ec-root .ec-count [data-op=count]{min-width:25px;text-align:center;cursor:context-menu}
+.ec-root .ec-count button:disabled{opacity:.42;pointer-events:none}
