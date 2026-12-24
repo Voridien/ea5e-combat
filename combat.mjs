@@ -193,6 +193,7 @@ function render(root){
   if(b.phase===5)body+='<p>Resolve remaining saves and round effects. Check lair events before the next group acts.</p>';
   if(gm())foot=icon('back','backward-step','Previous group · no rollback')+btn(b.phase===5?'prepare':'next',b.phase===5?'Declare round '+(b.round+1):'Next phase','','','chosen');
  }
+ if(gm())foot+=btn('endCombat','End Combat','End this encounter in Foundry',c.id);
  root.innerHTML=`<header><b>Round ${b.round}</b>${btn('pause',bypass?'Paused':'Auto','Toggle local movement and activity detection','',bypass?'chosen':'')}${icon('pop','up-right-from-square','Float tracker')}${btn('native','Native','Foundry controls')}</header><div class="ec-label">${phases[b.phase]??(b.phase<0?'Declarations':'Round complete')}</div><div class="ec-body">${body}</div><footer>${foot}</footer>`;
  root.querySelector('.ec-body').scrollTop=scroll;
  game.eaTheme?.paint(root);
@@ -229,7 +230,22 @@ function make(){
  el.oncontextmenu=e=>{const a=e.target.closest('[data-op]'),k=a?.dataset.op;if(['count','spend','legend'].includes(k)){e.preventDefault();e.stopPropagation();act(el,a,k==='legend'?'restoreLeg':'refund')}};
  return el;
 }
+let ending=false;
+async function endEncounter(id){
+ const c=C();
+ if(!gm()||ending||!c||c.id!==id||!state(c))return;
+ ending=true;
+ try{
+  await c.endCombat();
+ }catch(err){
+  warn(err.message);
+ }finally{
+  ending=false;
+  refresh();
+ }
+}
 function act(root,a,k){
+ if(k==='endCombat')return endEncounter(a.dataset.v);
  const node=a.closest('[data-id]'),id=node?.dataset.id||'',t=C()?.combatants.get(id),b=state(C()),v=a.dataset.v;
  if(k==='count')return;
  if(k==='stop'&&!confirm('Stop EA5E tracking? Native initiative values will remain.'))return;
@@ -251,6 +267,9 @@ function act(root,a,k){
  return send(k,id)
 }
 let floating;
+Hooks.on('deleteCombat',()=>{
+ if(floating?.rendered&&!state(C()))floating.close();
+});
 function popup(){
  if(!state(C()))return warn('Start EA5E declarations in the Combat sidebar first.');
  if(!floating){

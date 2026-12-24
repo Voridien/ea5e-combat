@@ -1,5 +1,5 @@
 {
- "id":"ea5e-combat","title":"EA5E • Combat Manager","version":"0.1.1",
+ "id":"ea5e-combat","title":"EA5E • Combat Manager","version":"0.1.3",
  "description":"Phase initiative, private declarations and reversible action tracking. Open the Combat sidebar or run game.eaCombat.open().",
  "compatibility":{"minimum":"14"},
  "relationships":{"systems":[{"id":"dnd5e","type":"system","compatibility":{"minimum":"5.3.3"}}]},

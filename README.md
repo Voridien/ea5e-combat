@@ -1,6 +1,10 @@
-# EA5E Combat Manager • 0.1.1
+# EA5E Combat Manager • 0.1.3
 
-Movement and sidebar patch for Foundry VTT 14 and dnd5e 5.3.3+. No live server compatibility certification. Test in a disposable world. No Spellcraft or other EA5E module required. The existing EA5E theme is picked up if available.
+GM controls, movement and sidebar patch for Foundry VTT 14 and dnd5e 5.3.3+. No live server compatibility certification. Test in a disposable world. No Spellcraft or other EA5E module required. The existing EA5E theme is picked up if available.
+
+## Ending an encounter
+
+GMs can click **End Combat** at the bottom of the EA5E sidebar or floating tracker during declarations, any phase or the end of a round. Foundry asks for confirmation. Cancel to keep playing. **Stop** in the native view only switches off EA5E tracking and leaves the encounter intact.
 
 ## Install
 

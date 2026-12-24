@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 globalThis.window=globalThis;
 const classes=new Set();
 const root={isConnected:true,dataset:{},classList:{toggle(k,v){if(v)classes.add(k);else classes.delete(k)}},querySelector(){return {scrollTop:0}}};
-const host={classList:{toggle(k,v){if(v)classes.add(k);else classes.delete(k)}},prepend(){},querySelector(q){return q.includes('ec-root')?root:null}};
+let mounted=false;
+const host={classList:{toggle(k,v){if(v)classes.add(k);else classes.delete(k)}},prepend(){mounted=true},querySelector(q){return mounted&&q.includes('ec-root')?root:null}};
 root.parentElement=host;
 globalThis.document={querySelector:()=>host,createElement:()=>root};
 const storage=new Map();globalThis.localStorage={setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)};
@@ -20,6 +21,20 @@ await import('./combat.mjs');
 emit('init');emit('ready');
 const wait=()=>new Promise(r=>setTimeout(r,170)), {send,get}=game.eaCombat;
 await send('prepare');await wait();assert.match(root.innerHTML,/Lock NPCs/);
+assert.match(root.innerHTML,/<footer>.*data-op="endCombat"[^>]*>End Combat<\/button><\/footer>/);
+let calls=0;
+c.endCombat=async()=>{calls++}; // Simulate closing the confirmation without ending.
+function endClick(v=c.id){
+ const button={dataset:{op:'endCombat',v}};
+ root.onclick({target:{closest:()=>button},stopPropagation(){}});
+}
+endClick('other');assert.equal(calls,0);
+game.user=player;game.eaCombat.pause(false);
+assert.doesNotMatch(root.innerHTML,/data-op="endCombat"/);
+endClick();assert.equal(calls,0);
+game.user=gm;game.eaCombat.pause(false);
+endClick();endClick();await wait();
+assert.equal(calls,1);assert.equal(get().phase,-1);
 await send('config','id5',{parent:'id0'});
 function pick(id,v){localStorage.setItem(['ea5e-combat','mock','gm',get().id,id].join('.'),v)}
 pick('id4','A');pick('id3','S');
@@ -57,9 +72,26 @@ await remote('refund');assert.equal(get().rows.id0.left,2);
 for(const x of [100,200,300,400]){d._source.x=x;emit('moveToken',d,{}, {},gm)}
 await wait();assert.equal(get().rows.id0.move,60);assert.equal(get().rows.id0.left,0);
 await game.eaCombat.undoMove('id0',true);assert.equal(get().rows.id0.left,2);
-await send('next');await send('next');await send('next');assert.equal(get().phase,5);
+await send('next');await send('next');await send('next');assert.equal(get().phase,5);await wait();
+assert.match(root.innerHTML,/data-op="endCombat"/);
+endClick();await wait();assert.equal(calls,2);assert.equal(get().phase,5);
 await send('prepare');assert.deepEqual(get().locks,{});
 await wait();
 const assassin=root.innerHTML.split('data-id="id4"')[1].split('</div>')[0];
 assert.match(assassin,/data-v="P"/);assert.doesNotMatch(assassin,/data-v="A"/);
-player.active=false;pick('id0','S');await send('gmLock');await wait();b=get();assert.equal(b.rows.id0.phase,3);assert.equal(b.rows.id4.left,1);console.log('Simulated integration passed');
+player.active=false;pick('id0','S');await send('gmLock');await wait();b=get();assert.equal(b.rows.id0.phase,3);assert.equal(b.rows.id4.left,1);
+assert.match(root.innerHTML,/data-op="endCombat"/);
+const pop={...root,dataset:{}};
+document.createElement=()=>pop;
+let closed=false;
+foundry.applications={api:{ApplicationV2:class {
+ async render(){this.rendered=true;this._replaceHTML(await this._renderHTML(),{replaceChildren(){}})}
+ async close(){this.rendered=false;closed=true;pop.isConnected=false}
+}}};
+await game.eaCombat.open();
+assert.match(pop.innerHTML,/data-op="endCombat"/);
+c.endCombat=async()=>{calls++;game.combat=null;emit('deleteCombat',c)};
+pop.onclick({target:{closest:()=>({dataset:{op:'endCombat',v:c.id}})},stopPropagation(){}});
+await wait();
+assert.equal(calls,3);assert.equal(closed,true);assert.equal(root.innerHTML,'');
+console.log('Simulated integration passed');

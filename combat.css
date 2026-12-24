@@ -33,3 +33,6 @@
 .ec-root .ec-count button{font-size:1.1em;padding:0 3px;min-width:19px}
 .ec-root .ec-count [data-op=count]{min-width:25px;text-align:center;cursor:context-menu}
 .ec-root .ec-count button:disabled{opacity:.42;pointer-events:none}
+
+.ec-root footer button[data-op="endCombat"]{flex:0 0 100%;color:var(--ink);border-color:#b15454;background:#792e36}
+.ec-root footer button[data-op="endCombat"]:hover{background:#983844}
